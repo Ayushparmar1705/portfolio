@@ -1,36 +1,53 @@
-name: Deploy to EC2
+name: Deploy portfolio to EC2
 
 on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check that index.html exists and has content
-        run: test -s index.html
-
-      - name: Sign in to AWS
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: us-east-1
-
-      - name: Deploy the page
-        env:
-          INSTANCE: ${{ vars.EC2_INSTANCE_ID }}
+      - name: Check the page
         run: |
-          url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/index.html"
-          id=$(aws ssm send-command \
-            --instance-ids "$INSTANCE" \
-            --document-name AWS-RunShellScript \
-            --parameters "commands=[\"cd /usr/share/nginx/html && curl -fsSL '$url' -o index.new && mv index.new index.html\"]" \
-            --query 'Command.CommandId' --output text)
-          aws ssm wait command-executed --instance-id "$INSTANCE" --command-id "$id"
+          test -s index.html
+          python3 -m http.server 4173 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --retry 5 --retry-delay 1 http://127.0.0.1:4173/index.html >/dev/null
+
+      - name: Deploy over SSH
+        env:
+          CURRENT_USERNAME: ${{ vars.CURRENT_USERNAME || secrets.CURRENT_USERNAME || 'ubuntu' }}
+          PUBLIC_IP: ${{ vars.PUBLIC_IP || secrets.PUBLIC_IP }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          test -n "$PUBLIC_IP" || (echo "PUBLIC_IP is not configured" >&2; exit 1)
+          test -n "$SSH_PRIVATE_KEY" || (echo "SSH_PRIVATE_KEY is not configured" >&2; exit 1)
+          test -n "$CURRENT_USERNAME" || (echo "CURRENT_USERNAME is not configured" >&2; exit 1)
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_key
+          chmod 600 ~/.ssh/id_key
+          ssh-keyscan -H "$PUBLIC_IP" >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          tar -czf - \
+            --exclude=.git \
+            --exclude=.github \
+            --exclude=Dockerfile \
+            . \
+            | ssh -i ~/.ssh/id_key -o StrictHostKeyChecking=yes \
+              "$CURRENT_USERNAME@$PUBLIC_IP" \
+              'set -e
+               tmp=$(mktemp)
+               trap "rm -f \"$tmp\"" EXIT
+               cat > "$tmp"
+               sudo -n mkdir -p /usr/share/nginx/html
+               sudo -n tar -xzf "$tmp" -C /usr/share/nginx/html --no-same-owner --no-same-permissions'
