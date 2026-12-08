@@ -1,54 +1,36 @@
-
-name: Build and Deploy Website
+name: Deploy to EC2
 
 on:
   push:
-    branches:
-      - main
-  workflow_dispatch:
+    branches: [main]
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
-      # 1. Get source code
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      # 2. Login to Docker Hub
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
+      - name: Test the page
+        run: python3 test_site.py
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
 
-      # 3. Build and push Docker image
-      - name: Build and push image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/my-website:latest
-
-      # 4. Connect to EC2 and deploy
-      - name: Deploy to EC2
-        uses: appleboy/ssh-action@v1.2.2
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USERNAME }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            set -e
-
-            sudo docker pull ${{ secrets.DOCKERHUB_USERNAME }}/my-website:latest
-
-            sudo docker rm -f my-website || true
-
-            sudo docker run -d \
-              --name my-website \
-              --restart unless-stopped \
-              -p 80:80 \
-              ${{ secrets.DOCKERHUB_USERNAME }}/my-website:latest
-
-            sudo docker ps
+      - name: Deploy the page
+        env:
+          INSTANCE: ${{ vars.EC2_INSTANCE_ID }}
+        run: |
+          url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/index.html"
+          id=$(aws ssm send-command \
+            --instance-ids "$INSTANCE" \
+            --document-name AWS-RunShellScript \
+            --parameters "commands=[\"cd /usr/share/nginx/html && curl -fsSL '$url' -o index.new && mv index.new index.html\"]" \
+            --query 'Command.CommandId' --output text)
+          aws ssm wait command-executed --instance-id "$INSTANCE" --command-id "$id"
