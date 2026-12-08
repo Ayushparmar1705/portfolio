@@ -50,5 +50,6 @@ jobs:
                tmp=$(mktemp)
                trap "rm -f \"$tmp\"" EXIT
                cat > "$tmp"
-               sudo -n mkdir -p /usr/share/nginx/html
-               sudo -n tar -xzf "$tmp" -C /usr/share/nginx/html --no-same-owner --no-same-permissions'
+               sudo -n mkdir -p /var/www/html
+               sudo -n tar -xzf "$tmp" -C /var/www/html --no-same-owner --no-same-permissions
+               sudo -n systemctl reload apache2'
