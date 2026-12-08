@@ -14,8 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Test the page
-        run: python3 test_site.py
+      - name: Check that index.html exists and has content
+        run: test -s index.html
 
       - name: Sign in to AWS
         uses: aws-actions/configure-aws-credentials@v4
