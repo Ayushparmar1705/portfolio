@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -98,18 +99,39 @@
         }
 
         @keyframes floatY {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
         }
 
         @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 0 rgba(139, 92, 246, 0.2); }
-            50% { box-shadow: 0 0 50px rgba(139, 92, 246, 0.35); }
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 rgba(139, 92, 246, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 50px rgba(139, 92, 246, 0.35);
+            }
         }
 
         @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .btn {
@@ -347,9 +369,17 @@
             display: inline-block;
         }
 
-        .dot.red { background: #ff5f57; }
-        .dot.yellow { background: #ffbd2e; }
-        .dot.green { background: #28c840; }
+        .dot.red {
+            background: #ff5f57;
+        }
+
+        .dot.yellow {
+            background: #ffbd2e;
+        }
+
+        .dot.green {
+            background: #28c840;
+        }
 
         .code-window {
             padding: 20px 18px 16px;
@@ -592,7 +622,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.15), transparent 60%);
+            background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.15), transparent 60%);
         }
 
         .project-body {
@@ -742,7 +772,8 @@
             gap: 16px;
         }
 
-        input, textarea {
+        input,
+        textarea {
             width: 100%;
             background: rgba(255, 255, 255, 0.02);
             color: white;
@@ -801,6 +832,7 @@
 
         /* Responsive */
         @media (max-width: 1024px) {
+
             .hero-grid,
             .about-grid,
             .contact-box {
@@ -1037,6 +1069,7 @@
         }
     </style>
 </head>
+
 <body>
     <header>
         <div class="container nav">
@@ -1060,8 +1093,9 @@
             <div class="container hero-grid">
                 <div class="hero-copy">
                     <span class="section-tag">✦ Available for work</span>
-                    <h1>Building <span class="highlight">digital products</span> that feel premium.</h1>
-                    <p>I’m a full-stack developer focused on creating fast, modern, and user-friendly web experiences using Next.js, React.js, Node.js, HTML5, CSS, and MySQL.</p>
+                    <h1>Building <span class="highlight"> products</span> that feel premium.</h1>
+                    <p>I’m a full-stack developer focused on creating fast, modern, and user-friendly web experiences
+                        using Next.js, React.js, Node.js, HTML5, CSS, and MySQL.</p>
                     <div class="hero-actions">
                         <a href="#projects" class="btn btn-primary">My projects <i class="fas fa-arrow-right"></i></a>
                         <a href="#contact" class="btn btn-secondary">Hire me</a>
@@ -1082,11 +1116,18 @@
                             <span class="dot green"></span>
                         </div>
                         <div class="code-window">
-                            <div class="code-row"><span class="token">const</span> <span class="purple">developer</span> = {</div>
-                            <div class="code-row" style="padding-left: 20px;"><span class="orange">name</span>: <span class="green">'Ayush Parmar'</span>,</div>
-                            <div class="code-row" style="padding-left: 20px;"><span class="orange">stack</span>: [<span class="green">'React'</span>, <span class="green">'Next'</span>, <span class="green">'Node'</span>],</div>
-                            <div class="code-row" style="padding-left: 20px;"><span class="orange">passion</span>: <span class="green">'clean code'</span>,</div>
-                            <div class="code-row" style="padding-left: 20px;"><span class="orange">available</span>: <span class="purple">true</span></div>
+                            <div class="code-row"><span class="token">const</span> <span class="purple">developer</span>
+                                = {</div>
+                            <div class="code-row" style="padding-left: 20px;"><span class="orange">name</span>: <span
+                                    class="green">'Ayush Parmar'</span>,</div>
+                            <div class="code-row" style="padding-left: 20px;"><span class="orange">stack</span>: [<span
+                                    class="green">'React'</span>, <span class="green">'Next'</span>, <span
+                                    class="green">'Node'</span>],</div>
+                            <div class="code-row" style="padding-left: 20px;"><span class="orange">passion</span>: <span
+                                    class="green">'clean code'</span>,</div>
+                            <div class="code-row" style="padding-left: 20px;"><span class="orange">available</span>:
+                                <span class="purple">true</span>
+                            </div>
                             <div class="code-row">};</div>
                         </div>
                         <div class="stack-badges">
@@ -1094,7 +1135,7 @@
                             <span>Next.js</span>
                             <span>Node</span>
                             <span>MySQL</span>
-                            
+
                         </div>
                     </div>
                 </div>
@@ -1107,13 +1148,17 @@
                 <div class="section-title">
                     <span class="section-tag">About</span>
                     <h2>Creative developer with a product mindset.</h2>
-                    <p>I build clean interfaces and reliable applications that help businesses become more visible, faster, and more engaging online.</p>
+                    <p>I build clean interfaces and reliable applications that help businesses become more visible,
+                        faster, and more engaging online.</p>
                 </div>
 
                 <div class="about-grid">
                     <div class="about-copy about-box">
-                        <p>I’m Ayush Parmar, a web developer who enjoys turning ideas into polished digital experiences. My focus is on responsive frontends, modern UI design, and scalable backend logic that feels smooth and dependable.</p>
-                        <p>From small business websites to dashboards and web apps, I work on every part of the product with a strong emphasis on usability, performance, and maintainability.</p>
+                        <p>I’m Ayush Parmar, a web developer who enjoys turning ideas into polished digital experiences.
+                            My focus is on responsive frontends, modern UI design, and scalable backend logic that feels
+                            smooth and dependable.</p>
+                        <p>From small business websites to dashboards and web apps, I work on every part of the product
+                            with a strong emphasis on usability, performance, and maintainability.</p>
 
                         <div class="stats">
                             <div class="stat-card">
@@ -1130,7 +1175,8 @@
                     <div class="feature-card">
                         <div class="feature-badge"><i class="fas fa-rocket"></i></div>
                         <h3>What I do</h3>
-                        <p>I design and develop websites and web apps with speed, clarity, and a focus on real business impact.</p>
+                        <p>I design and develop websites and web apps with speed, clarity, and a focus on real business
+                            impact.</p>
                     </div>
                 </div>
             </div>
@@ -1203,35 +1249,41 @@
                         <div class="project-body">
                             <span class="project-meta">Web app</span>
                             <h3>Society Management System</h3>
-                            <p>A full-featured platform for managing residents, notices, maintenance, and community records.</p>
+                            <p>A full-featured platform for managing residents, notices, maintenance, and community
+                                records.</p>
                             <div class="tags">
                                 <span>HTML</span>
                                 <span>CSS</span>
                                 <span>JS</span>
                                 <span>MySQL</span>
                             </div>
-                            <a href="https://github.com/Ayushparmar1705/Society_system" class="project-link" target="_blank" rel="noopener">View project <i class="fas fa-arrow-right"></i></a>
+                            <a href="https://github.com/Ayushparmar1705/Society_system" class="project-link"
+                                target="_blank" rel="noopener">View project <i class="fas fa-arrow-right"></i></a>
                         </div>
                     </article>
 
                     <article class="project-card">
-                        <div class="project-visual" style="background: linear-gradient(135deg, #f97316, #ec4899);"><i class="fas fa-book"></i></div>
+                        <div class="project-visual" style="background: linear-gradient(135deg, #f97316, #ec4899);"><i
+                                class="fas fa-book"></i></div>
                         <div class="project-body">
                             <span class="project-meta">E-commerce</span>
                             <h3>Book Store Application</h3>
-                            <p>An online book shopping experience with catalog browsing, cart logic, and product listings.</p>
+                            <p>An online book shopping experience with catalog browsing, cart logic, and product
+                                listings.</p>
                             <div class="tags">
                                 <span>HTML</span>
                                 <span>CSS</span>
                                 <span>JavaScript</span>
                                 <span>PHP</span>
                             </div>
-                            <a href="https://github.com/Ayushparmar1705/Book_Store" class="project-link" target="_blank" rel="noopener">View project <i class="fas fa-arrow-right"></i></a>
+                            <a href="https://github.com/Ayushparmar1705/Book_Store" class="project-link" target="_blank"
+                                rel="noopener">View project <i class="fas fa-arrow-right"></i></a>
                         </div>
                     </article>
 
                     <article class="project-card">
-                        <div class="project-visual" style="background: linear-gradient(135deg, #0ea5e9, #22c55e);"><i class="fas fa-comments"></i></div>
+                        <div class="project-visual" style="background: linear-gradient(135deg, #0ea5e9, #22c55e);"><i
+                                class="fas fa-comments"></i></div>
                         <div class="project-body">
                             <span class="project-meta">Chat app</span>
                             <h3>Chatting Application</h3>
@@ -1242,7 +1294,9 @@
                                 <span>WebSocket</span>
                                 <span>UI</span>
                             </div>
-                            <a href="https://github.com/Ayushparmar1705/Techchat/tree/Techchatbranch" class="project-link" target="_blank" rel="noopener">View project <i class="fas fa-arrow-right"></i></a>
+                            <a href="https://github.com/Ayushparmar1705/Techchat/tree/Techchatbranch"
+                                class="project-link" target="_blank" rel="noopener">View project <i
+                                    class="fas fa-arrow-right"></i></a>
                         </div>
                     </article>
                 </div>
@@ -1289,7 +1343,8 @@
                         </div>
                         <input type="text" placeholder="Subject" required>
                         <textarea rows="5" placeholder="Tell me about your project" required></textarea>
-                        <button type="submit" class="btn btn-primary">Send message <i class="fas fa-paper-plane"></i></button>
+                        <button type="submit" class="btn btn-primary">Send message <i
+                                class="fas fa-paper-plane"></i></button>
                     </form>
                 </div>
             </div>
@@ -1328,4 +1383,5 @@
         });
     </script>
 </body>
+
 </html>
