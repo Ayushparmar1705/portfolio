@@ -20,7 +20,6 @@ env:
   TAG: ${{ github.sha }}
 
 jobs:
-
   # ==========================
   # CI - Build and Push Image
   # ==========================
@@ -30,7 +29,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout Code
         uses: actions/checkout@v6
 
@@ -49,7 +47,6 @@ jobs:
           docker push $IMAGE:$TAG
           docker push $IMAGE:latest
 
-
   # ==========================
   # CD - Deploy to AWS EC2
   # ==========================
@@ -62,11 +59,10 @@ jobs:
     needs: build
 
     steps:
-
       - name: Deploy Using SSH
         uses: appleboy/ssh-action@v1
         with:
-          host: ${{ secrets.HOST_DNS }}
+          host: ${{ secrets.PUBLIC_IP }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
           fingerprint: ${{ secrets.EC2_HOST_FINGERPRINT }}
