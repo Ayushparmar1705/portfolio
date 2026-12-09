@@ -1,55 +1,99 @@
-name: Deploy portfolio to EC2
+name: Frontend CI/CD Pipeline
 
+# Trigger workflow when code is pushed to main
 on:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
 
+# Prevent simultaneous deployments
+concurrency:
+  group: frontend-deployment
+  cancel-in-progress: false
+
+# Docker image configuration
+env:
+  IMAGE: ${{ secrets.DOCKER_USERNAME }}/myapp
+  TAG: ${{ github.sha }}
+
 jobs:
-  deploy:
+
+  # ==========================
+  # CI - Build and Push Image
+  # ==========================
+
+  build:
+    name: Build and Push Docker Image
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
 
-      - name: Check the page
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build Docker Image
         run: |
-          test -s index.html
-          python3 -m http.server 4173 &
-          server_pid=$!
-          trap 'kill "$server_pid"' EXIT
-          curl --fail --silent --show-error --retry 5 --retry-delay 1 \
-            --retry-connrefused http://127.0.0.1:4173/index.html >/dev/null
+          docker build -t $IMAGE:$TAG -t $IMAGE:latest .
 
-      - name: Deploy over SSH
-        env:
-          CURRENT_USERNAME: ${{ vars.CURRENT_USERNAME || secrets.CURRENT_USERNAME || 'ubuntu' }}
-          PUBLIC_IP: ${{ vars.PUBLIC_IP || secrets.PUBLIC_IP }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      - name: Push Docker Image
         run: |
-          test -n "$PUBLIC_IP" || (echo "PUBLIC_IP is not configured" >&2; exit 1)
-          test -n "$SSH_PRIVATE_KEY" || (echo "SSH_PRIVATE_KEY is not configured" >&2; exit 1)
-          test -n "$CURRENT_USERNAME" || (echo "CURRENT_USERNAME is not configured" >&2; exit 1)
+          docker push $IMAGE:$TAG
+          docker push $IMAGE:latest
 
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_key
-          chmod 600 ~/.ssh/id_key
-          ssh-keyscan -H "$PUBLIC_IP" >> ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
 
-          tar -czf - \
-            --exclude=.git \
-            --exclude=.github \
-            --exclude=Dockerfile \
-            . \
-            | ssh -i ~/.ssh/id_key -o StrictHostKeyChecking=yes \
-              "$CURRENT_USERNAME@$PUBLIC_IP" \
-              'set -e
-               tmp=$(mktemp)
-               trap "rm -f \"$tmp\"" EXIT
-               cat > "$tmp"
-               sudo -n mkdir -p /var/www/html
-               sudo -n tar -xzf "$tmp" -C /var/www/html --no-same-owner --no-same-permissions
-               sudo -n systemctl reload apache2'
+  # ==========================
+  # CD - Deploy to AWS EC2
+  # ==========================
+
+  deploy:
+    name: Deploy Frontend to EC2
+    runs-on: ubuntu-latest
+
+    # Run only after successful build
+    needs: build
+
+    steps:
+
+      - name: Deploy Using SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOST_DNS }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          fingerprint: ${{ secrets.EC2_HOST_FINGERPRINT }}
+
+          envs: IMAGE,TAG
+
+          script: |
+            set -e
+
+            echo "Pulling latest build..."
+            sudo docker pull $IMAGE:$TAG
+
+            echo "Removing old container..."
+            sudo docker rm -f myapp || true
+
+            echo "Starting new container..."
+            sudo docker run -d \
+              --name myapp \
+              --restart unless-stopped \
+              -p 8080:80 \
+              $IMAGE:$TAG
+
+            echo "Checking frontend..."
+            curl -fsS --retry 10 \
+              --retry-connrefused \
+              --retry-delay 2 \
+              http://localhost:8080/ > /dev/null
+
+            echo "Deployment Successful!"
+            sudo docker ps
